@@ -1,0 +1,49 @@
+{
+  "transfer": {
+    "id": "example-01",
+    "submittedAtMs": 1767225600000,
+    "deadlineMs": 1767226500000,
+    "source": {
+      "network": "network-a",
+      "token": "token-a",
+      "account": "sender-a",
+      "amount": "100000000",
+      "txHash": "source-tx-1"
+    },
+    "destination": {
+      "network": "network-b",
+      "token": "token-b",
+      "account": "recipient-b",
+      "amount": "99000000000000000000"
+    }
+  },
+  "observations": [
+    {
+      "transferId": "example-01",
+      "sourceTxHash": "source-tx-1",
+      "finalized": true,
+      "kind": "source",
+      "network": "network-a",
+      "token": "token-a",
+      "account": "sender-a",
+      "amount": "100000000",
+      "txHash": "source-tx-1",
+      "eventIndex": 0,
+      "observedAtMs": 1767225612000
+    },
+    {
+      "transferId": "example-01",
+      "sourceTxHash": "source-tx-1",
+      "finalized": true,
+      "kind": "delivery",
+      "network": "network-b",
+      "token": "token-b",
+      "account": "recipient-b",
+      "amount": "60000000000000000000",
+      "txHash": "delivery-tx-2",
+      "eventIndex": 1,
+      "observedAtMs": 1767226100000
+    }
+  ],
+  "asOfMs": 1767227400000
+}
