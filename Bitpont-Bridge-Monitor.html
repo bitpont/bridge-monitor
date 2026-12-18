@@ -1,0 +1,479 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Bitpont (LIMIT SRL)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+Bitpont name and mark are separate from the software license.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Bridge Monitor · Bitpont</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#071418;--panel:#0d2025;--line:#264045;--mute:#a5babd;--white:#f2faf8;--mint:#80e5c3;--orange:#ffc086}
+body{margin:0;color:var(--white);background:radial-gradient(ellipse at 75% -30%,#103734,transparent 58%),var(--base);font:16px/1.5 "Segoe UI",sans-serif;min-height:100vh}
+header,main,footer{max-width:1120px;padding-inline:32px;margin:auto}
+header{height:83px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:750;letter-spacing:-.05em;font-size:26px;display:flex;align-items:center;gap:10px}
+.brand svg{height:35px}
+header span,.label,dt,.meta,summary{font:600 12px/1.55 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.085em;color:var(--mute)}
+header span{display:flex;align-items:center;gap:9px}
+header span:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint)}
+a{color:var(--mint);text-underline-offset:4px;text-decoration-thickness:1px}
+h1,h2,p,dl,dd{margin:0}h1{font-size:clamp(41px,6vw,67px);line-height:1.04;letter-spacing:-.06em;font-weight:680}
+h1 b{color:var(--mint)}h2{font-size:20px;letter-spacing:-.025em;font-weight:600}
+.intro{border-top:1px solid var(--line);display:flex;align-items:end;justify-content:space-between;gap:20px;padding:31px 0 29px}
+.intro p{color:var(--mute);margin-top:11px;max-width:580px}
+button,input,textarea{font:inherit}
+button,summary{cursor:pointer}
+button{color:inherit;background:#173036;border:1px solid #2e5054;border-radius:9px;padding:11px 17px;font-size:14px;font-weight:600}
+button:hover{border-color:var(--mint);filter:brightness(1.12)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+nav button[aria-pressed=true],button.primary{color:#082720;border-color:var(--mint);background:var(--mint)}
+nav button:last-child{margin-left:auto}
+
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:1.02fr 1fr;gap:16px}
+section,details{border:1px solid var(--line);background:var(--panel);border-radius:16px;min-width:0}
+section{padding:23px 26px}.head,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#elapsed,.mint{color:var(--mint)}#elapsed{font-size:15px;letter-spacing:0;font-variant-numeric:tabular-nums}
+#editor{margin-bottom:16px}#editor p,.hint,.next p{font-size:14px;color:var(--mute);margin-top:5px}
+.label{display:block;margin:16px 0 6px}
+textarea{width:100%;display:block;padding:11px 13px;background:#07171b;color:var(--white);border-radius:8px;border:1px solid #345258;font:13px/1.5 Consolas,monospace;resize:vertical;min-height:165px;max-height:430px;white-space:pre;tab-size:2}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#editor #problem{color:var(--orange);overflow-wrap:anywhere}
+#clock{display:block;width:100%;margin:12px 0 0;height:22px;cursor:pointer;accent-color:var(--mint)}
+.scale{display:flex;justify-content:space-between;color:var(--mute);font:13px Consolas,monospace}
+#events{position:relative;display:grid;gap:4px;margin:17px 0 0;padding:0;max-height:244px;overflow:auto;list-style:none}
+#events:before{content:"";position:absolute;left:8px;top:21px;bottom:21px;width:1px;background:#47645f}
+#events li{display:flex;align-items:center;gap:9px;min-width:0}
+#events li:before{position:relative;content:"";display:block;width:9px;height:9px;flex:0 0 9px;border:2px solid #527074;background:var(--panel);border-radius:50%;margin:0 2px}
+#events li.seen:before{background:var(--mint);border-color:var(--mint);box-shadow:0 0 0 4px var(--panel)}
+#events li.alert.seen:before{background:var(--orange);border-color:var(--orange)}
+#events button{display:flex;align-items:center;gap:14px;text-align:left;background:transparent;flex:1;padding:8px 10px;border-color:transparent;font-weight:500;min-height:40px;line-height:1.35;color:#a1b8bb;overflow-wrap:anywhere}
+#events li.seen button{color:var(--white)}
+#events button span{font:13px/1.3 Consolas,monospace;color:var(--mute);white-space:nowrap;min-width:44px}
+#events button:hover,#events button:focus-visible{border-color:var(--mint);outline-offset:-2px}
+#events button[aria-current=step]{background:#1b3d3c}
+#events button[aria-current=step] span{color:var(--mint)}
+#result{--accent:var(--mint);display:flex;flex-direction:column;justify-content:space-between;gap:19px;background:linear-gradient(128deg,#113630,#0d2225)}
+#result[data-tone=warning]{--accent:var(--orange);background:linear-gradient(128deg,#36271c,#142326)}
+#result[data-tone=muted]{--accent:#c0d8dd;background:linear-gradient(128deg,#1b353b,#12252b)}
+#verdict{font-size:18px;line-height:1.3;font-weight:620;color:var(--accent)}
+#difference{color:var(--accent);font:600 clamp(22px,3vw,34px)/1.2 Consolas,monospace;letter-spacing:-.055em;overflow-wrap:anywhere;display:block;margin:13px 0 10px}
+#result p{font-size:14px;color:#c0d3d0}
+#ratio{font:15px Consolas,monospace;color:var(--accent);overflow-wrap:anywhere}
+.track{background:#07171b;border-radius:20px;overflow:hidden;height:9px;margin-top:10px}
+#fill{height:100%;border-radius:inherit;background:var(--accent)}
+#metrics{display:grid;grid-template-columns:1fr 1fr;gap:15px;border-top:1px solid #ffffff24;padding-top:16px}
+dd{font:500 17px/1.4 Consolas,monospace;overflow-wrap:anywhere;margin-top:4px}
+#evidence{margin-top:16px;padding:17px 25px;display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;align-items:start;gap:16px}
+#evidence dd{font-size:15px}
+details{margin-top:16px;padding:16px 24px}summary{color:var(--white)}
+pre{max-height:350px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;color:#b9d1cf;font-size:13px;line-height:1.55}
+.next{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 24px}
+.next .link{display:inline-block;padding:10px 16px;border:1px solid #65cdb0;border-radius:9px;font-size:15px;text-decoration:none;font-weight:600;white-space:nowrap}
+.next .link:hover{background:#80e5c3;color:#082720}
+footer{padding-block:23px 35px;font-size:14px;color:var(--mute)}footer p+p{margin-top:8px}
+@media(max-width:820px){
+header,main,footer{padding-inline:17px}.grid{grid-template-columns:1fr}.intro{padding-block:18px;display:block}.intro p{font-size:15px}.intro>a{display:inline-block;margin-top:12px}
+#evidence{grid-template-columns:1fr 1fr}#difference{font-size:clamp(22px,6.6vw,32px)}section,details,.next,#evidence{padding:18px}
+nav button{padding:10px 11px}nav button:last-child{margin-left:0}header{height:65px}header span{font-size:10px}.brand{font-size:23px}.brand svg{height:30px}
+#events button{gap:6px;padding:7px 5px}#events li{gap:4px}
+}
+@media(max-width:540px){
+nav{display:grid;grid-template-columns:1fr 1fr}nav button:last-child{grid-column:span 2}
+#evidence dd,#metrics dd{font-size:14px}dt,.meta{font-size:11px}.row,.head{flex-wrap:wrap;gap:6px}
+}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#80e5c3"/><path d="M13 10v28h13c8 0 12-10 5-15 4-5 0-13-7-13h-3v7h3a3 3 0 0 1 0 6h-4v-6h-7m7 12h6a2 2 0 0 1 0 4h-6z" fill="#102a30"/></svg> bitpont</div><span>Offline demo</span></header>
+<main>
+<div class="intro"><div><h1>Bridge Monitor<b>.</b></h1><p>Did the transfer arrive, stall or return to its source?</p></div><a href="https://github.com/bitpont/bridge-monitor#read-the-result" target="_blank" rel="noreferrer">How to read the result ↗</a></div>
+<nav aria-label="Select a synthetic transfer or use local data">
+<button id="partial" aria-pressed="true">Partial</button>
+<button id="delayed" aria-pressed="false">Delayed</button>
+<button id="delivered" aria-pressed="false">Delivered</button>
+<button id="refunded" aria-pressed="false">Refunded</button>
+<button id="custom" aria-pressed="false">Custom transfer</button>
+</nav>
+<section id="editor" hidden>
+<h2>Check your own transfer</h2>
+<p>Paste a transfer and its observations in the format below. Use integer strings in base units and timestamps in milliseconds. Replace private identifiers with consistent aliases. The data stays in this tab.</p>
+<label class="label" for="payload">Transfer input · JSON</label>
+<textarea spellcheck="false" autocomplete="off" id="payload" rows="10"></textarea>
+<div class="actions"><button id="apply" class="primary">Load transfer</button><button id="cancel">Cancel</button></div>
+<p role="alert" id="problem"></p>
+</section>
+<div id="workspace">
+<div class="grid">
+<section>
+<div class="head"><h2><label for="clock">Transfer timeline</label></h2><span class="meta" id="elapsed"></span></div>
+<p class="hint">Drag the slider or select a time to replay the evidence.</p>
+<input type="range" min="0" max="1800000" step="1" value="1800000" id="clock">
+<div class="scale" aria-hidden="true"><span>00:00</span><span id="end"></span></div>
+<ol id="events" aria-label="Jump to an event"></ol>
+</section>
+<section id="result" aria-live="polite" aria-atomic="true">
+<div><div id="verdict"></div><span id="difference"></span><p id="reason"></p></div>
+<div>
+<div class="row"><span class="meta" id="basis"></span><span id="ratio"></span></div>
+<div class="track" aria-hidden="true"><div id="fill"></div></div>
+</div>
+<dl id="metrics"><div><dt>Destination credit</dt><dd id="credit"></dd></div><div><dt>Source refund</dt><dd id="refund"></dd></div></dl>
+</section>
+</div>
+<section id="evidence">
+<dl><dt>Source amount</dt><dd id="origin"></dd></dl>
+<dl><dt>Minimum to receive</dt><dd id="minimum"></dd></dl>
+<dl><dt>Alert threshold</dt><dd id="alert"></dd></dl>
+<dl><dt>Source finalized</dt><dd id="anchor"></dd></dl>
+</section>
+<details><summary>Inspect transfer and calculation</summary>
+<pre id="receipt"></pre></details>
+</div>
+<section class="next">
+<div><strong>Compare a new transfer on Bitpont</strong>
+<p>Resolve any pending transfer before sending again. Check delivery terms and <a href="https://www.bitpont.com/fees/" target="_blank" rel="noreferrer">fees</a> first.</p></div>
+<a class="link" href="https://www.bitpont.com/bridge/?utm_source=github&amp;utm_medium=demo&amp;utm_campaign=bridge-monitor" target="_blank" rel="noreferrer">Review new routes ↗</a>
+</section>
+</main>
+<footer>
+<p id="source"></p>
+<p>The monitor relies on the finality flags you supply. It cannot verify a chain or prove that two transfers belong together. The link to Bitpont includes the project name and sends no transfer details. <a href="https://github.com/bitpont/bridge-monitor" target="_blank" rel="noreferrer">Source and limitations ↗</a></p>
+</footer>
+<script>// All amounts are base units of a single specific asset. Never mix the two legs.
+const uint = /^(?:0|[1-9][0-9]{0,255})$/;
+
+function requireId(value, field) {
+  if (typeof value !== "string" || !value || value.trim() !== value || /[\x00-\x1f\x7f]/.test(value)) {
+    throw new TypeError(`Expected an exact identifier for ${field}`);
+  }
+}
+
+function checkLeg(leg, name) {
+  for (const key of ["network", "token", "account"]) requireId(leg?.[key], `${name}.${key}`);
+  if (typeof leg.amount !== "string" || !uint.test(leg.amount) || leg.amount === "0") {
+    throw new TypeError(`${name}.amount must be a positive base-unit integer string`);
+  }
+}
+
+function checkTime(value) {
+  if (!Number.isSafeInteger(value) || value < 0) throw new RangeError("Invalid epoch milliseconds");
+}
+
+function validateEvent(event, transfer, asOfMs) {
+  if (!["source", "delivery", "refund"].includes(event?.kind)) {
+    throw new TypeError("Unknown observation kind");
+  }
+  checkLeg(event, "observation");
+  requireId(event.txHash, "txHash");
+  checkTime(event.observedAtMs);
+  if (event.observedAtMs < transfer.submittedAtMs || event.observedAtMs > asOfMs) {
+    throw new RangeError("Observation outside the evaluation window");
+  }
+  if (!Number.isSafeInteger(event.eventIndex) || event.eventIndex < 0 ||
+      typeof event.finalized !== "boolean") {
+    throw new TypeError("Expected a non-negative event index and boolean finality");
+  }
+  const leg = event.kind === "delivery" ? transfer.destination : transfer.source;
+  if (event.transferId !== transfer.id || event.sourceTxHash !== transfer.source.txHash ||
+      event.network !== leg.network || event.token !== leg.token || event.account !== leg.account) {
+    throw new RangeError("Observation does not match the transfer and asset identity");
+  }
+  if (event.kind === "source" &&
+      (event.txHash !== transfer.source.txHash || event.amount !== transfer.source.amount)) {
+    throw new RangeError("Source event does not match the original transaction and amount");
+  }
+}
+
+// A repeated provider observation is not another payment. Compare the full history
+// of each event so an older conflicting observation cannot disappear after sorting.
+function reconcileEvents(transfer, observations, asOfMs) {
+  const events = new Map();
+  for (const event of observations) {
+    validateEvent(event, transfer, asOfMs);
+    const { network, txHash, eventIndex, kind, amount, finalized, observedAtMs } = event;
+    const key = JSON.stringify([network, txHash, eventIndex]);
+    const prior = events.get(key);
+    if (prior) {
+      if (prior.kind !== kind || prior.amount !== amount) {
+        throw new RangeError("Conflicting evidence for the same event");
+      }
+      if (prior.finalized !== finalized && prior.observedAtMs === observedAtMs) {
+        throw new RangeError("Conflicting finality at the same time");
+      }
+      if (prior.finalized && !finalized) throw new RangeError("Event lost finality");
+    }
+    events.set(key, { network, txHash, eventIndex, kind, amount, finalized, observedAtMs });
+  }
+  return [...events.values()];
+}
+
+/** Evaluate one transfer at a caller-supplied time. No clock or network access. */
+function monitorBridge({ transfer, observations, asOfMs }) {
+  requireId(transfer?.id, "transfer.id");
+  const { source, destination, submittedAtMs, deadlineMs } = transfer;
+  checkLeg(source, "source");
+  checkLeg(destination, "destination");
+  requireId(source.txHash, "source.txHash");
+  if (source.network === destination.network) throw new RangeError("Expected distinct networks");
+  for (const value of [submittedAtMs, deadlineMs, asOfMs]) checkTime(value);
+  if (deadlineMs <= submittedAtMs || asOfMs < submittedAtMs) {
+    throw new RangeError("Expected a later deadline and an evaluation at or after submission");
+  }
+  if (!Array.isArray(observations)) throw new TypeError("Expected an observations array");
+  const ordered = observations.toSorted((a, b) => a?.observedAtMs - b?.observedAtMs);
+  const evidence = reconcileEvents(transfer, ordered, asOfMs);
+  const sources = evidence.filter(event => event.kind === "source");
+  if (sources.length > 1) throw new RangeError("Multiple distinct source events");
+  const sourceFinalized = sources[0]?.finalized === true;
+  const deliveries = evidence.filter(event => event.kind === "delivery");
+  const refunds = evidence.filter(event => event.kind === "refund");
+  const total = events => events.reduce((n, e) => e.finalized ? n + BigInt(e.amount) : n, 0n);
+  const delivered = total(deliveries);
+  const refunded = total(refunds);
+  const expected = BigInt(destination.amount);
+  const sent = BigInt(source.amount);
+
+  let state;
+  if ((deliveries.length && refunds.length) || refunded > sent) state = "review";
+  else if (!sourceFinalized) state = "incomplete";
+  else if (delivered >= expected) state = "delivered";
+  else if (refunded === sent) state = "refunded";
+  else if (delivered || refunded) state = "partial";
+  else if (asOfMs >= deadlineMs) state = "delayed";
+  else state = "pending";
+
+  return {
+    transferId: transfer.id, sourceTxHash: source.txHash, state, asOfMs,
+    elapsedMs: asOfMs - submittedAtMs,
+    deadlineReached: asOfMs >= deadlineMs,
+    sourceFinalized,
+    delivery: {
+      network: destination.network, token: destination.token, account: destination.account,
+      minimum: destination.amount, finalizedAmount: String(delivered)
+    },
+    refund: {
+      network: source.network, token: source.token, account: source.account,
+      original: source.amount, finalizedAmount: String(refunded)
+    },
+    evidence
+  };
+}
+
+;(() => {
+const fixtures = [{"transfer":{"id":"example-01","submittedAtMs":1767225600000,"deadlineMs":1767226500000,"source":{"network":"network-a","token":"token-a","account":"sender-a","amount":"100000000","txHash":"source-tx-1"},"destination":{"network":"network-b","token":"token-b","account":"recipient-b","amount":"99000000000000000000"}},"observations":[{"transferId":"example-01","sourceTxHash":"source-tx-1","finalized":true,"kind":"source","network":"network-a","token":"token-a","account":"sender-a","amount":"100000000","txHash":"source-tx-1","eventIndex":0,"observedAtMs":1767225612000},{"transferId":"example-01","sourceTxHash":"source-tx-1","finalized":true,"kind":"delivery","network":"network-b","token":"token-b","account":"recipient-b","amount":"60000000000000000000","txHash":"delivery-tx-2","eventIndex":1,"observedAtMs":1767226100000}],"asOfMs":1767227400000},{"transfer":{"id":"example-01","submittedAtMs":1767225600000,"deadlineMs":1767226500000,"source":{"network":"network-a","token":"token-a","account":"sender-a","amount":"100000000","txHash":"source-tx-1"},"destination":{"network":"network-b","token":"token-b","account":"recipient-b","amount":"99000000000000000000"}},"observations":[{"transferId":"example-01","sourceTxHash":"source-tx-1","finalized":true,"kind":"source","network":"network-a","token":"token-a","account":"sender-a","amount":"100000000","txHash":"source-tx-1","eventIndex":0,"observedAtMs":1767225612000},{"transferId":"example-01","sourceTxHash":"source-tx-1","finalized":true,"kind":"refund","network":"network-a","token":"token-a","account":"sender-a","amount":"100000000","txHash":"refund-tx-3","eventIndex":4,"observedAtMs":1767226900000}],"asOfMs":1767227400000}];
+const el = id => document.getElementById(id)
+const put = (id, value) => { el(id).textContent = value }
+const [partial, refunded] = fixtures
+const firstCredit = partial.observations.find(row => row.kind === 'delivery')
+const scenarios = {
+  partial, refunded,
+  delayed: { ...partial, observations: partial.observations.filter(row => row.kind === 'source') },
+  delivered: { ...partial, observations: [...partial.observations, {
+    ...firstCredit,
+    amount: String(BigInt(partial.transfer.destination.amount) - BigInt(firstCredit.amount)),
+    txHash: 'delivery-tx-4', eventIndex: 2, observedAtMs: partial.transfer.submittedAtMs + 23 * 60000
+  }] }
+}
+const labels = {
+  partial: 'Partial delivery', delayed: 'Delayed transfer', incomplete: 'Source not finalized',
+  pending: 'Awaiting delivery', refunded: 'Full refund', delivered: 'Minimum received', review: 'Review required'
+}
+const pad = number => String(number).padStart(2, '0')
+function duration(ms) {
+  const seconds = Math.floor(ms / 1000)
+  const minutes = Math.floor(seconds / 60)
+  return pad(minutes) + ':' + pad(seconds % 60) + (ms % 1000 ? '.' + String(ms % 1000).padStart(3, '0') : '')
+}
+let current, selection, rows, end
+const slider = el('clock')
+
+function amount(raw, leg) {
+  if (selection === 'custom') return String(raw) + ' units'
+  const scale = leg === 'source' ? 6 : 18
+  const digits = String(raw).padStart(scale + 1, '0')
+  const decimal = digits.slice(-scale).replace(/0+$/, '')
+  return digits.slice(0, -scale) + (decimal ? '.' + decimal : '') + (leg === 'source' ? ' A' : ' B')
+}
+
+function draw() {
+  const elapsed = Number(slider.value)
+  const asOfMs = current.transfer.submittedAtMs + elapsed
+  const input = {
+    transfer: current.transfer,
+    observations: current.observations.filter(row => row.observedAtMs <= asOfMs), asOfMs
+  }
+  const result = monitorBridge(input)
+  const { state, delivery, refund, deadlineReached, sourceFinalized } = result
+  const original = BigInt(refund.original), returned = BigInt(refund.finalizedAmount)
+  const minimum = BigInt(delivery.minimum), credited = BigInt(delivery.finalizedAmount)
+  const refundPath = returned !== 0n && state !== 'review'
+  const remaining = refundPath ? original - returned : minimum - credited
+  const reached = deadlineReached ? 'The alert threshold was reached.' : 'The alert threshold is still ahead.'
+  const output = {
+    incomplete: ['Awaiting evidence', 'Check the original source receipt. A missing confirmation does not establish a failed transfer.'],
+    pending: ['In progress', 'The source is finalized. There is no finalized delivery or refund yet.'],
+    delayed: ['Deadline reached', 'No finalized credit or refund was observed. Check the original transfer before taking another action.'],
+    refunded: [amount(returned, 'source') + ' returned', 'The observed refund equals the original amount on the source network.'],
+    delivered: [amount(credited, 'destination') + ' delivered', 'The finalized destination credits meet or exceed the requested minimum.'],
+    partial: [
+      amount(remaining, refundPath ? 'source' : 'destination') + ' short',
+      (refundPath ? 'The refund is below the amount sent.' : 'The destination received less than the minimum.') + ' ' + reached
+    ],
+    review: ['Check both legs', 'The evidence conflicts or the refund exceeds the amount sent. Reconcile the original events before proceeding.']
+  }
+  el('result').dataset.tone = ['delivered', 'refunded'].includes(state) ? 'success' :
+    ['incomplete', 'pending'].includes(state) ? 'muted' : 'warning'
+  put('verdict', refundPath && state === 'partial' ? 'Partial refund' : labels[state])
+  put('difference', output[state][0])
+  put('reason', output[state][1])
+  put('credit', amount(credited, 'destination'))
+  put('refund', amount(returned, 'source'))
+  put('anchor', sourceFinalized ? 'Yes' : 'No')
+  put('alert', duration(current.transfer.deadlineMs - current.transfer.submittedAtMs) + (deadlineReached ? ' · reached' : ' · ahead'))
+  put('elapsed', '+' + duration(elapsed))
+  slider.setAttribute('aria-valuetext', duration(elapsed) + ' elapsed, minutes and seconds')
+  const numerator = refundPath ? returned : credited
+  const denominator = refundPath ? original : minimum
+  const percent = (numerator * 10000n + denominator / 2n) / denominator
+  put('basis', refundPath ? 'Refunded share of source' : 'Share of minimum received')
+  const ratio = String(percent).padStart(3, '0')
+  const formatted = numerator < denominator && percent === 10000n ? '<100%' :
+    (numerator > 0n && percent === 0n ? '<0.01%' : ratio.slice(0, -2) + '.' + ratio.slice(-2) + '%')
+  put('ratio', state === 'review' ? '—' : formatted)
+  el('fill').style.width = (state === 'review' ? 0 : Number(percent > 10000n ? 10000n : percent) / 100) + '%'
+  put('receipt', JSON.stringify({ result, input }, null, 2))
+  for (const [index, row] of rows.entries()) {
+    const seen = row.at <= elapsed
+    row.item.classList.toggle('seen', seen)
+    row.button.setAttribute('aria-current', seen && (!rows[index + 1] || rows[index + 1].at > elapsed) ? 'step' : 'false')
+  }
+}
+
+function timeline() {
+  const { transfer, observations, asOfMs } = current
+  end = asOfMs - transfer.submittedAtMs
+  slider.max = String(end)
+  slider.disabled = end === 0
+  slider.value = String(end)
+  put('end', duration(end))
+  const events = [{ at: 0, text: 'Submitted' }]
+  for (const row of observations) {
+    const name = row.kind === 'source' ? 'Source' :
+      amount(row.amount, row.kind === 'refund' ? 'source' : 'destination') + (row.kind === 'refund' ? ' refund' : ' delivery')
+    events.push({ at: row.observedAtMs - transfer.submittedAtMs, text: name + (row.finalized ? ' finalized' : ' observed') })
+  }
+  if (transfer.deadlineMs <= asOfMs) {
+    events.push({ at: transfer.deadlineMs - transfer.submittedAtMs, text: 'Alert threshold', alert: true })
+  }
+  events.push({ at: end, text: 'End of snapshot' })
+  el('events').replaceChildren()
+  rows = events.sort((a, b) => a.at - b.at).map(event => {
+    const item = document.createElement('li')
+    if (event.alert) item.className = 'alert'
+    const button = document.createElement('button')
+    const stamp = document.createElement('span')
+    stamp.textContent = duration(event.at)
+    button.append(stamp, event.text)
+    button.onclick = () => { slider.value = String(event.at); draw() }
+    item.append(button)
+    el('events').append(item)
+    return { ...event, item, button }
+  })
+}
+function mode(name) {
+  for (const button of document.querySelectorAll('nav button')) {
+    button.setAttribute('aria-pressed', String(button.id === name))
+  }
+}
+function select(name, data = scenarios[name]) {
+  current = data
+  selection = name
+  mode(name)
+  el('workspace').hidden = false
+  el('editor').hidden = true
+  el('payload').value = ''
+  put('origin', amount(current.transfer.source.amount, 'source'))
+  put('minimum', amount(current.transfer.destination.amount, 'destination'))
+  put('source', name === 'custom' ?
+    'Custom transfer. Amounts use each token’s own base units. Inspect the calculation for network and asset identifiers.' :
+    'Synthetic examples. Token A has 6 decimals and Token B has 18. The two assets are counted separately. The delayed and delivered examples vary the partial transfer’s observations.')
+  timeline()
+  draw()
+}
+slider.oninput = draw
+slider.onkeydown = event => {
+  const direction = { ArrowRight: 1, ArrowUp: 1, ArrowDown: -1, ArrowLeft: -1 }[event.key]
+  if (!direction) return
+  event.preventDefault()
+  const step = Math.min(60000, Math.max(1, Math.floor(end / 30)))
+  slider.value = String(Math.max(0, Math.min(end, Number(slider.value) + direction * step)))
+  draw()
+}
+for (const name of Object.keys(scenarios)) el(name).onclick = () => select(name)
+el('custom').onclick = () => {
+  if (!el('editor').hidden) return
+  mode('custom')
+  el('workspace').hidden = true
+  el('editor').hidden = false
+  el('payload').value = JSON.stringify(current, null, 2)
+  put('problem', '')
+  el('payload').focus()
+}
+el('cancel').onclick = () => select(selection, current)
+el('apply').onclick = () => {
+  try {
+    const text = el('payload').value
+    if (text.length > 200000) throw Error('Use an input under 200,000 characters.')
+    const raw = JSON.parse(text)
+    if (!raw?.transfer || !Array.isArray(raw.observations)) throw Error('Include a transfer and an observations array.')
+    if (raw.observations.length > 200) throw Error('Use the library directly for more than 200 observations.')
+    const pick = (record, keys) => Object.fromEntries(keys.map(key => [key, record?.[key]]))
+    const legKeys = ['network', 'token', 'account', 'amount']
+    const data = {
+      transfer: {
+        ...pick(raw.transfer, ['id', 'submittedAtMs', 'deadlineMs']),
+        source: pick(raw.transfer.source, [...legKeys, 'txHash']),
+        destination: pick(raw.transfer.destination, legKeys)
+      },
+      observations: raw.observations.map(row => pick(row, [
+        ...legKeys, 'kind', 'transferId', 'sourceTxHash', 'txHash', 'eventIndex', 'finalized', 'observedAtMs'
+      ])),
+      asOfMs: raw.asOfMs
+    }
+    monitorBridge(data)
+    if (data.asOfMs - data.transfer.submittedAtMs > 31536000000) throw Error('Use the library directly for timelines longer than a year.')
+    select('custom', data)
+  } catch (error) {
+    put('problem', error instanceof SyntaxError ? 'Check that the transfer is valid JSON.' : error.message)
+  }
+}
+select('partial')
+
+})();</script>
+</body></html>
