@@ -1,99 +1,32 @@
 # Bitpont Bridge Monitor
 
-Reconcile one cross-chain transfer from observations you already have. The
-monitor separates partial delivery, a missed deadline and a source refund.
-It runs offline in Node.js 24+ with no dependencies. It never requests a
-quote, polls a provider, signs a message or sends a transaction.
+[Open bridge activity on Bitpont.com](https://www.bitpont.com/bridge/#bridgeHistory) · [Read the verification guide](https://www.bitpont.com/help/ai-agents/cross-chain-bridge/) · [Review route fees](https://www.bitpont.com/fees/)
 
-## Use with Bitpont
+Use the same browser that started the transfer. Under **Your bridge activity**, choose **Check status**. If the order is absent, recover its original identifiers before taking further action. A missing row does not establish failure.
 
-[Compare bridge routes ↗](https://www.bitpont.com/bridge/?utm_source=github&utm_medium=readme&utm_campaign=bridge-monitor) · [Partner integrations](https://www.bitpont.com/business/?utm_source=github&utm_medium=readme&utm_campaign=bridge-monitor&utm_content=partner)
+## Check with hosted MCP
 
-Review destination amounts and fees for a new transfer. If an earlier transfer is unresolved, [track delivery on Bitpont](https://www.bitpont.com/bridge/#bridgeHistory) before starting another transfer.
+[Connect to Bitpont](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) using Streamable HTTP at `https://www.bitpont.com/api/v1/mcp`. Clients that support `mcpServers` can merge the [Bitpont entry](examples/client.json) into their settings once. Leave credentials out of the configuration.
 
-The local analysis is free. [Route and network fees](https://www.bitpont.com/fees/) can apply when you transact. The links include this project’s campaign name and carry no receipt or wallet data.
+Try this discovery request first. It sends only a tool name.
 
-## Offline demo
+> Use `bitpont_getTool` to inspect `bitpont_bridgeStatus`. Show the required inputs, scope and read-only hint. Stop before calling `bitpont_callTool`.
 
-[**Download the interactive demo**](https://github.com/bitpont/bridge-monitor/releases/download/v0.2.0/Bitpont-Bridge-Monitor.html) and open the file in a browser. Move through four simulated transfers or check your own JSON. The timeline shows when a payment becomes overdue, arrives in full or returns to the sender. The browser accepts up to 200 events within a year and 200,000 characters.
+For direct deBridge orders, inspect `bitpont_bridgeStatus`. It expects `sourceChain`, `destinationChain`, `orderId` and `sourceTxHash`. Check the exact route before approving a status lookup. Never start a second transfer to refresh a pending one.
 
-[![An overdue bridge transfer has delivered 60 of 99 minimum tokens](demo/preview.png)](https://github.com/bitpont/bridge-monitor/releases/download/v0.2.0/Bitpont-Bridge-Monitor.html)
+| Evidence | Hosted capability | What to check |
+| --- | --- | --- |
+| Delivery | `bitpont_bridgeStatus` | Match both networks and the original source transaction. Wait for destination delivery. |
+| Fee progress | `bitpont_bridgeFeeFollow` | Follow the source order to its latest collection state. |
+| EVM credit | `bitpont_bridgeFeeReceipt` | Check order creation and any required claim evidence. |
+| Solana credit | `bitpont_solBridgeFeeReceipt` | Verify a finalized withdrawal and matching beneficiary credit. |
 
-The demo works offline. Run `node demo/build.mjs` to rebuild it or `node demo/build.mjs --check` to verify it against the library and fixtures.
+A delivery can finish before the fee settles. Keep an unresolved claim pending. The direct deBridge estimate already includes the Bitpont fee. Avoid counting it a second time.
 
-## Replay the examples
+Review the exact tool and arguments before approving each lookup. Stop if the scope or fields differ, or if Bitpont is unavailable. Use Bitpont.com for private details. Keep secrets, receipts and wallet data out of prompts and GitHub.
 
-Run from the repository root. Both fixtures are synthetic.
+## Moving from the offline version
 
-```sh
-node cli.mjs examples/partial.json
-node cli.mjs examples/refunded.json
-node --test
-```
+The current branch replaces the offline CLI, library and calculator with links and connection settings. The HTML page makes no requests before you choose a link and accepts no data. Existing [v0.2.0 releases](https://github.com/bitpont/bridge-monitor/releases/tag/v0.2.0) and the [MIT notice](LICENSE) remain unchanged. Historical calculations cannot certify Bitpont settlement.
 
-The first transfer received 60 of a minimum 99 destination tokens at the
-fixture's 18-decimal scale. The deadline passed, so the report returns
-`state: "partial"` and `deadlineReached: true`. The second shows a complete
-refund of 100,000,000 **source** base units. No decimal conversion is needed.
-
-Pass a file path or `-` for standard input. A valid report, including
-`review`, exits with code 0. Invalid evidence exits with code 1.
-
-## Use the library
-
-```js
-import { monitorBridge } from "./index.mjs";
-import input from "./examples/partial.json" with { type: "json" };
-
-const report = monitorBridge(input);
-console.log(report.state, report.delivery.finalizedAmount);
-// partial 60000000000000000000
-```
-
-## Prepare the evidence
-
-Use the [sample input](examples/partial.json) and [TypeScript definitions](index.d.mts)
-as the local format. Normalize a single transfer before calling the monitor.
-
-- Save the original transfer ID, source transaction hash and submission time.
-  On each leg, supply a canonical network ID, token contract or mint ID and
-  account. The source account is also the expected refund account. Use exact,
-  case-sensitive identifiers consistently. A symbol alone cannot identify a token.
-- Set `source.amount` to the amount sent and `destination.amount` to the
-  minimum acceptable amount after fees. Both are positive base-unit strings
-  with up to 256 digits and no leading zeros. Each amount stays in its own asset.
-- Supply `source`, `delivery` or `refund` observations with the same transfer ID
-  and source hash. `eventIndex` is the event's stable index within its transaction.
-  Use the same index when observing that event again. Mark `finalized` according
-  to your verified evidence. The monitor cannot authenticate that flag or the
-  link between chains.
-- Use Unix milliseconds for every clock. Supply `asOfMs` explicitly. Observations
-  must fall between submission and that time, inclusive. The deadline is a
-  caller-defined alert threshold. `deadlineReached` compares the evaluation
-  clock with the deadline, even when a transfer has finished.
-
-## Read the result
-
-| State | Interpretation |
-| --- | --- |
-| `incomplete` | No finalized source event anchors the transfer. |
-| `pending` | The source is finalized and the deadline is still ahead. No finalized delivery or refund has been seen. |
-| `delayed` | The deadline arrived without a finalized delivery or refund after a finalized source event. |
-| `partial` | A finalized delivery is below the minimum or a refund is below the sent amount. |
-| `delivered` | Finalized destination amounts meet or exceed the minimum. |
-| `refunded` | Finalized source refunds equal the amount sent. |
-| `review` | There is evidence on both return and delivery paths, even if pending, or finalized refunds exceed the amount sent. |
-
-`review` takes precedence. Fee deductions can leave a refund classified as
-`partial`. Inspect the transfer terms before drawing a conclusion. A delay
-alone gives no reason to repeat a transfer.
-
-Events are identified by network, transaction hash and event index. The latest
-observation for each appears in `evidence`. Only finalized amounts count toward
-totals. The function throws on conflicting identities, changed event amounts,
-ambiguous source events, invalid clocks or lost finality. Reconcile those
-records at the source before rerunning.
-
-[MIT license](LICENSE)
-
-[Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Recovery guide](https://www.bitpont.com/developers/agent-recovery/) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)

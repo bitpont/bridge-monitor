@@ -1,20 +1,5 @@
-# Contribute to bridge-monitor
+# Contribute to Bitpont Bridge Monitor
 
-Use Node.js 24 or newer. From a clean checkout, run the offline suite and example.
+Check [Bitpont’s guide](https://www.bitpont.com/help/ai-agents/cross-chain-bridge/) before changing any instructions. Use the hosted MCP contract for exact field names. Keep the HTML page static, with ordinary HTTPS links and no collection of user data. The read-only workflow checks the destinations, connection settings and files on each change.
 
-```sh
-node --test
-node cli.mjs examples/partial.json
-```
-
-## A first contribution
-
-Add a short walkthrough showing how the same pending transfer changes when its deadline passes.
-
-Check existing issues before starting. Include the expected behavior and a minimal regression test. Use synthetic inputs for tests. Cite the source and limits of any public dataset. Keep account information, secrets and private logs out of examples, reports and tests. Follow [security reporting](SECURITY.md) for private issues.
-
-## Releases
-
-Review changes on the first Monday of each month. Skip an unchanged project. Update VERSION, package.json and the changelog together. Include the test output and any compatibility notes in the pull request. A reviewed version change merged into main triggers publication after the workflow checks pass. Verify the archive and examples at the released tag.
-
-See [LICENSE](LICENSE) for reuse terms.
+Use synthetic examples for reports. Exclude credentials, transaction identifiers, wallet data and logs. See [security reporting](SECURITY.md).
