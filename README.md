@@ -5,19 +5,21 @@ monitor separates partial delivery, a missed deadline and a source refund.
 It runs offline in Node.js 24+ with no dependencies. It never requests a
 quote, polls a provider, signs a message or sends a transaction.
 
+## Use with Bitpont
+
+[Compare bridge routes ↗](https://www.bitpont.com/bridge/?utm_source=github&utm_medium=readme&utm_campaign=bridge-monitor) · [Partner integrations](https://www.bitpont.com/business/?utm_source=github&utm_medium=readme&utm_campaign=bridge-monitor&utm_content=partner)
+
+Review destination amounts and fees for a new transfer. If an earlier transfer is unresolved, [track delivery on Bitpont](https://www.bitpont.com/bridge/#bridgeHistory) before starting another transfer.
+
+The local analysis is free. [Route and network fees](https://www.bitpont.com/fees/) can apply when you transact. The links include this project’s campaign name and carry no receipt or wallet data.
+
+## Offline demo
+
 [**Download the interactive demo**](https://github.com/bitpont/bridge-monitor/releases/download/v0.2.0/Bitpont-Bridge-Monitor.html) and open the file in a browser. Move through four simulated transfers or check your own JSON. The timeline shows when a payment becomes overdue, arrives in full or returns to the sender. The browser accepts up to 200 events within a year and 200,000 characters.
 
 [![An overdue bridge transfer has delivered 60 of 99 minimum tokens](demo/preview.png)](https://github.com/bitpont/bridge-monitor/releases/download/v0.2.0/Bitpont-Bridge-Monitor.html)
 
 The demo works offline. Run `node demo/build.mjs` to rebuild it or `node demo/build.mjs --check` to verify it against the library and fixtures.
-
-## Use with Bitpont
-
-[Compare bridge routes ↗](https://www.bitpont.com/bridge/?utm_source=github&utm_medium=readme&utm_campaign=bridge-monitor) · [Partner integrations](https://www.bitpont.com/business/?utm_source=github&utm_medium=readme&utm_campaign=bridge-monitor&utm_content=partner)
-
-Review destination amounts and fees for a new transfer. If an earlier transfer is unresolved, check its original receipt first.
-
-The local analysis is free. [Route and network fees](https://www.bitpont.com/fees/) can apply when you transact. The links include this project’s campaign name and carry no receipt or wallet data.
 
 ## Replay the examples
 
