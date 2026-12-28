@@ -6,7 +6,9 @@ Use the same browser that started the transfer. Under **Your bridge activity**, 
 
 ## Check with hosted MCP
 
-[Connect to Bitpont](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) using Streamable HTTP at `https://www.bitpont.com/api/v1/mcp`. Clients that support `mcpServers` can merge the [Bitpont entry](examples/client.json) into their settings once. Leave credentials out of the configuration.
+[Connect to Bitpont](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) using Streamable HTTP at `https://www.bitpont.com/api/v1/mcp?catalog=compact`. Clients that support `mcpServers` can merge the [Bitpont entry](examples/client.json) into their settings once. Leave credentials out of the configuration.
+
+Keep `?catalog=compact` for this example. It exposes three helpers, including a dispatcher. For schema inspection, allow only `bitpont_getTool` and keep `bitpont_callTool` disabled. Changing the catalogue does not restrict permissions.
 
 Try this discovery request first. It sends only a tool name.
 
