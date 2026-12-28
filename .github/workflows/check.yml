@@ -26,11 +26,12 @@ jobs:
           assert sorted(tracked) == ['.gitattributes', '.github/ISSUE_TEMPLATE/bug.md', '.github/workflows/check.yml', '.gitignore', 'Bitpont-Bridge-Monitor.html', 'CHANGELOG.md', 'CONTRIBUTING.md', 'LICENSE', 'README.md', 'SECURITY.md', 'VERSION', 'examples/client.json']
           assert all(Path(name).is_file() and not Path(name).is_symlink() for name in tracked)
 
-          endpoint = 'https://www.bitpont.com/api/v1/mcp'
+          endpoint = 'https://www.bitpont.com/api/v1/mcp?catalog=compact'
           example = {'mcpServers': {'bitpont': {'url': endpoint}}}
           assert Path('examples/client.json').read_text() == json.dumps(example, indent=2) + '\n'
           readme = Path('README.md').read_text()
-          for value in [endpoint, 'bitpont_getTool', 'bitpont_callTool'] + ['bitpont_bridgeStatus', 'bitpont_bridgeFeeFollow', 'bitpont_bridgeFeeReceipt', 'bitpont_solBridgeFeeReceipt']:
+          assert readme.count(endpoint.split("?")[0]) == 1 and f"`{endpoint}`" in readme, "Use the exact compact URL in the guide"
+          for value in ['bitpont_getTool', 'bitpont_callTool'] + ['bitpont_bridgeStatus', 'bitpont_bridgeFeeFollow', 'bitpont_bridgeFeeReceipt', 'bitpont_solBridgeFeeReceipt']:
               assert value in readme, value
 
           class Links(HTMLParser):
