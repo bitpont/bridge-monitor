@@ -11,14 +11,19 @@ main{margin:clamp(20px,7vh,80px) auto;width:min(940px,92%)}header,footer{display
 header{font-weight:650;margin-bottom:22px}header span{padding-left:14px;border-left:1px solid #bacad3;font-size:14px;color:#425969}
 header a{color:#102a38;font-weight:800;font-size:23px;letter-spacing:-.05em;text-decoration:none}
 article{display:grid;grid-template-columns:1fr 1fr;border:1px solid #dfe7ed;border-radius:22px;overflow:hidden;background:white}
-section{padding:clamp(24px,4vw,48px)}.hero{background:#0b2837;color:#f6fafb}svg{display:block;color:#70ead5;margin-bottom:28px}
+article>section{padding:clamp(24px,4vw,48px)}.hero{background:#0b2837;color:#f6fafb}svg{display:block;color:#70ead5;margin-bottom:28px}
 h1{font-size:clamp(32px,4vw,46px);line-height:1.04;letter-spacing:-.045em;margin:0 0 18px}h2{font-size:20px;margin:0 0 22px}
 p{color:#d8e6eb;margin:0 0 24px}a{color:#08685e;text-underline-offset:3px}a:focus-visible{outline:3px solid #d87c20;outline-offset:4px}
 .action{display:inline-flex;align-items:center;gap:14px;background:#74ead2;color:#092b31;text-decoration:none;font-weight:700;padding:13px 18px;border-radius:10px}
 .action:hover{background:#a2f5e5}small{display:block;margin-top:12px;font-size:13px;color:#b9d1da}ol{margin:0;padding:0;list-style:none;counter-reset:n}
 li{counter-increment:n;position:relative;padding-left:39px}li+li{margin-top:19px}li:before{content:counter(n);position:absolute;left:0;border-radius:50%;background:#e2f6f1;color:#076455;font-weight:700;font-size:14px;line-height:28px;width:28px;text-align:center}
 li span{display:block;color:#445866;font-size:15px;margin-top:3px}footer{padding:20px 4px;gap:12px 24px;font-size:14px}footer span{margin-left:auto;color:#536572}
-@media(max-width:740px){article{grid-template-columns:1fr}footer span{margin:0;width:100%}}
+.lookup{border-top:1px solid #38616d;padding-top:20px;margin-top:24px}.lookup a{color:#74ead2;font-weight:650}
+.routes{margin-top:20px;padding:24px clamp(24px,4vw,48px);background:white;border:1px solid #dfe7ed;border-radius:22px}
+.routes h2{margin-bottom:8px}.routes p{color:#445866;font-size:15px;margin-bottom:16px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.choices a{display:inline-block;font-weight:650;padding:6px 0}.choices span{display:block;color:#445866;font-size:15px}
+@media(max-width:740px){article,.choices{grid-template-columns:1fr}.choices{gap:12px}footer span{margin:0;width:100%}}
 </style></head>
 <body><main>
 <header><a href="https://www.bitpont.com/">bitpont</a><span>Bridge delivery</span></header>
@@ -27,7 +32,27 @@ li span{display:block;color:#445866;font-size:15px;margin-top:3px}footer{padding
 <h1>Check a transfer</h1><p>Open Bitpont in the browser you used to bridge. In <strong>Your bridge activity</strong>, select <strong>Check status</strong> to refresh existing transfers.</p>
 <a class="action" href="https://www.bitpont.com/bridge/#bridgeHistory">Open bridge activity <span aria-hidden="true">→</span></a>
 <small>Opens www.bitpont.com</small>
+<section class="lookup">
+<a href="https://www.bitpont.com/track/">Track a missing transfer</a>
+<small>History missing? Enter a public source transaction hash or Solana signature on Bitpont. Selected providers may receive it. No wallet connection or signing is needed for this lookup.</small>
 </section>
-<section><h2>What to verify</h2><ol><li><strong>Source</strong><span>Match the source transaction, order ID and both networks.</span></li><li><strong>Destination</strong><span>Wait for confirmed delivery. A source transaction alone cannot prove arrival.</span></li><li><strong>Fee evidence</strong><span>Check fee settlement separately. A credit can still be pending after delivery.</span></li></ol></section></article>
+</section>
+<section><h2>What to verify</h2><ol>
+<li><strong>Original transfer</strong><span>Match the provider, source transaction, order ID and both networks. An empty result can mean a delay or an unsupported route.</span></li>
+<li><strong>Destination credit</strong><span>Check the recipient, token and amount on the receiving network. Source confirmation alone cannot prove delivery.</span></li>
+<li><strong>Refund or fee</strong><span>Verify a reported refund in the source wallet. Check fees separately, even after delivery.</span></li>
+</ol></section></article>
+<section class="routes">
+<h2>Recover an existing transfer</h2>
+<p>Choose the original route. Do not send again while the outcome is uncertain.</p>
+<section class="choices">
+<section><a href="https://www.bitpont.com/bridge/across/">Across USDC</a>
+<span>Choose Recover existing transfer with the source deposit hash. Check for the matching destination fill.</span></section>
+<section><a href="https://www.bitpont.com/bridge/usdc/">Circle CCTP</a>
+<span>Choose Recover exact burn with the original burn hash. After attestation, check for the finalized USDC mint.</span></section>
+<section><a href="https://www.bitpont.com/bridge/bitcoin/">THORChain to Bitcoin</a>
+<span>Choose Check deposit and delivery with the Ethereum deposit hash. Verify the BTC payment and six confirmations.</span></section>
+</section>
+</section>
 <footer><a href="https://www.bitpont.com/help/ai-agents/cross-chain-bridge/">Verification guide</a><a href="https://www.bitpont.com/fees/">Route fees</a><a href="https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/">Hosted MCP</a><span>Enter private details only on Bitpont.com.</span></footer>
 </main></body></html>

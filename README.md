@@ -4,6 +4,20 @@
 
 Use the same browser that started the transfer. Under **Your bridge activity**, choose **Check status**. If the order is absent, recover its original identifiers before taking further action. A missing row does not establish failure.
 
+## Find a transfer missing from history
+
+[Track a missing transfer](https://www.bitpont.com/track/) using the public source transaction hash or Solana signature. Enter it only on the hosted tracker. Selected providers and blockchain data services may receive it. This lookup requires no wallet connection or signature. An empty result can mean a delay or an unsupported route.
+
+Use the original provider and source network. Keep the existing order open while its outcome is uncertain. Do not send again to refresh it.
+
+| Original route | On Bitpont | Evidence to match |
+| --- | --- | --- |
+| [Across USDC](https://www.bitpont.com/bridge/across/) | Select **Recover existing transfer** with the source deposit hash. | Match the destination fill and native USDC credit. Verify any reported refund separately in the source wallet. |
+| [Circle CCTP](https://www.bitpont.com/bridge/usdc/) | Select **Recover exact burn** with the source burn hash. | Attestation can precede delivery. Check for an existing destination transaction and the finalized USDC mint before considering another action. |
+| [THORChain to Bitcoin](https://www.bitpont.com/bridge/bitcoin/) | Select **Check deposit and delivery** with the Ethereum deposit hash. | Match the Bitcoin payment to the recipient and check for at least six confirmations. Follow any ETH refund separately. |
+
+Check the recipient, destination token and amount before relying on the funds. A confirmed source approval or deposit alone cannot establish delivery. If records disagree, keep the evidence private and consult the [bridge recovery guide](https://www.bitpont.com/help/bridge/).
+
 ## Check with hosted MCP
 
 [Connect to Bitpont](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) using Streamable HTTP at `https://www.bitpont.com/api/v1/mcp?catalog=compact`. Clients that support `mcpServers` can merge the [Bitpont entry](examples/client.json) into their settings once. Leave credentials out of the configuration.

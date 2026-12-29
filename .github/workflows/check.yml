@@ -38,6 +38,8 @@ jobs:
               def __init__(self):
                   super().__init__()
                   self.urls = []
+                  self.labels = {}
+                  self.current = None
 
               def handle_starttag(self, name, attrs):
                   assert name in 'html head meta title style body main header a span article section svg path h1 h2 p strong small ol li footer'.split(), name
@@ -46,8 +48,18 @@ jobs:
                       if key == 'href':
                           assert name == 'a'
                           self.urls.append(value)
+                          self.current = value
+                          self.labels[value] = ''
                       if key == 'http-equiv':
                           assert value.lower() == 'content-security-policy'
+
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.labels[self.current] += data
+
+              def handle_endtag(self, name):
+                  if name == 'a':
+                      self.current = None
 
           page = Path('Bitpont-Bridge-Monitor.html').read_text()
           assert '<title>Bitpont Bridge Monitor</title>' in page and "default-src 'none'" in page
@@ -56,6 +68,19 @@ jobs:
           links = Links()
           links.feed(page)
           links.close()
-          assert sorted(links.urls) == ['https://www.bitpont.com/', 'https://www.bitpont.com/bridge/#bridgeHistory', 'https://www.bitpont.com/fees/', 'https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/', 'https://www.bitpont.com/help/ai-agents/cross-chain-bridge/']
+          recovery = {
+              'https://www.bitpont.com/track/': 'Track a missing transfer',
+              'https://www.bitpont.com/bridge/across/': 'Across USDC',
+              'https://www.bitpont.com/bridge/usdc/': 'Circle CCTP',
+              'https://www.bitpont.com/bridge/bitcoin/': 'THORChain to Bitcoin',
+          }
+          assert sorted(links.urls) == sorted([
+              'https://www.bitpont.com/', 'https://www.bitpont.com/bridge/#bridgeHistory',
+              'https://www.bitpont.com/fees/', 'https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/',
+              'https://www.bitpont.com/help/ai-agents/cross-chain-bridge/', *recovery,
+          ])
+          for url, label in recovery.items():
+              assert links.labels[url].strip() == label, label
+              assert readme.count(f'[{label}]({url})') == 1, label
           print('Verified hosted navigation, discovery settings and static page.')
           PY
